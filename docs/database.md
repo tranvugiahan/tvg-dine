@@ -67,6 +67,23 @@ mysql -u root -p tvg_dine -e "SOURCE database/sql/tvg_dine.sql"
 
 The dump contains `DROP TABLE IF EXISTS` statements. Import it into a new or disposable database, not a database containing data that must be preserved.
 
+## Local demo data
+
+Reference data and test data are deliberately separate:
+
+- `TvgReferenceDataSeeder` contains production-safe lookup data and runs through `DatabaseSeeder`.
+- `TvgDemoDataSeeder` contains public local credentials and business scenarios for manual testing.
+- `database/sql/tvg_dine.sql` does not contain the TVG demo administrator password.
+
+To load or refresh the local demo records, set `TVG_DEMO_DATA_ENABLED=true` in `.env`, then run:
+
+```powershell
+php artisan config:clear
+php artisan db:seed --class=TvgDemoDataSeeder --force
+```
+
+The demo seeder uses stable markers and database upserts, so running it more than once does not create duplicate customers, reservations, waitlist entries, terminals or kitchen stations. It aborts outside the `local` and `testing` environments.
+
 ## Schema boundaries
 
 TastyIgniter owns its existing core tables, including:

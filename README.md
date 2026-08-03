@@ -109,6 +109,38 @@ You may also import the file with MySQL Workbench or phpMyAdmin. The SQL snapsho
 
 See the [database guide](docs/database.md) for schema boundaries, table groups and migration rules.
 
+### Optional local demo data
+
+The project-owned demo seeder is separate from the production-safe reference seeder and the SQL snapshot. Enable it only in a local `.env` file:
+
+```dotenv
+TVG_DEMO_DATA_ENABLED=true
+```
+
+Then run:
+
+```powershell
+php artisan config:clear
+php artisan db:seed --class=TvgDemoDataSeeder --force
+```
+
+The command can be run again safely. It updates the same marked demo records instead of creating duplicates. It creates:
+
+- TVG Dine Restaurant in Ho Chi Minh City with VND as the default currency
+- one super administrator and three customers
+- two upcoming reservations and two waiting-list entries
+- one POS terminal and two kitchen stations
+- the existing TastyIgniter starter menu and dining tables remain unchanged
+
+Local test credentials:
+
+| Account | Login URL | Email | Password |
+| --- | --- | --- | --- |
+| Administrator | `http://127.0.0.1:8000/admin/login` | `admin@tvgdine.test` | `TvgDine@2026!` |
+| Customer | `http://127.0.0.1:8000/login` | `customer@tvgdine.test` | `Customer@2026!` |
+
+These credentials are public development fixtures. Never enable this seeder or reuse these passwords in staging or production. The seeder aborts unless both the environment is `local`/`testing` and `TVG_DEMO_DATA_ENABLED=true`.
+
 ### 4. Build assets
 
 ```powershell
