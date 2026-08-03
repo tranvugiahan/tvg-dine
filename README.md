@@ -1,88 +1,211 @@
 # TVG Dine
 
-This repository uses a normal MySQL installation for local development; Docker and Laravel Sail are not required. See the [database and local setup guide](docs/database.md) before starting development.
+TVG Dine is a restaurant management platform developed by **Team 2 - Restaurant Solutions Team**. It extends TastyIgniter with the operational, financial and integration capabilities required for single-outlet and multi-outlet restaurants.
 
-Quick verification after configuring `.env`:
+The repository uses a normal MySQL installation for local development. Docker is intentionally not included because containerization and deployment are managed by a separate team.
+
+## Project status
+
+TVG Dine is currently in the foundation and API-contract stage.
+
+| Area | Status |
+| --- | --- |
+| Laravel 12 and TastyIgniter 4 integration | Ready |
+| MySQL core schema | Ready |
+| TVG-specific schema | Ready - 56 `tvg_` tables |
+| OpenAPI 3.1 contract and Swagger UI | Ready |
+| Database health endpoint | Implemented |
+| TVG reservation, waiting-list, POS, billing, refund and KDS APIs | Planned in the OpenAPI contract |
+| Remaining business modules and user interfaces | Planned |
+
+Operations marked `planned` in Swagger describe the agreed API contract but do not have controllers yet.
+
+## Product scope
+
+| Domain | Modules |
+| --- | --- |
+| Guest operations | Reservation Management, Waiting List, Table Availability |
+| Restaurant operations | Point of Sale, Table Management, Kitchen Display System |
+| Catalog and supply | Menu Management, Inventory and Purchasing |
+| Customer and workforce | CRM, Loyalty, Staff and Shift Management |
+| Ordering | Online Ordering, QR Ordering, Takeaway and Delivery |
+| Management | Reporting and Analytics, Financial Management, Audit and Logs |
+| Platform | API and Integrations, Multi-Outlet Management |
+
+## Technology stack
+
+- PHP 8.3+
+- Laravel 12
+- TastyIgniter 4.3
+- MySQL 8.0+
+- Laravel Sanctum
+- OpenAPI 3.1 and Swagger UI
+- Laravel Mix for local frontend asset builds
+
+## Requirements
+
+- PHP 8.3 or newer with `pdo_mysql`, `intl`, `mbstring`, `curl`, `gd`, `zip` and `bcmath`
+- MySQL 8.0 or newer
+- Composer 2
+- Node.js and npm
+
+## Local installation
+
+### 1. Create the environment file
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Update the MySQL connection in `.env` if your local credentials differ:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=tvg_dine
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Never commit `.env` or real credentials.
+
+### 2. Install dependencies
 
 ```powershell
 composer install
 npm ci
-npm run production
+php artisan key:generate
+```
+
+### 3. Create the database
+
+Run the following statement in MySQL Workbench, phpMyAdmin or the MySQL client:
+
+```sql
+CREATE DATABASE tvg_dine
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+```
+
+Choose one of the following setup methods.
+
+#### Option A - Build from migrations
+
+```powershell
 php artisan igniter:up --force
 php artisan db:seed --force
+```
+
+#### Option B - Import the development SQL snapshot
+
+From the project root, run the following in a terminal where the MySQL client is available in `PATH`:
+
+```powershell
+mysql -u root -p tvg_dine -e "SOURCE database/sql/tvg_dine.sql"
+```
+
+You may also import the file with MySQL Workbench or phpMyAdmin. The SQL snapshot contains `DROP TABLE IF EXISTS` statements and TastyIgniter starter/demo records. Import it only into a new or disposable database, never over production data.
+
+See the [database guide](docs/database.md) for schema boundaries, table groups and migration rules.
+
+### 4. Build assets
+
+```powershell
+npm run production
+```
+
+This also publishes the local Swagger UI assets under `public/tvg/swagger-ui`.
+
+### 5. Start the application
+
+```powershell
+php artisan serve
+```
+
+Local endpoints:
+
+- Application: `http://127.0.0.1:8000`
+- Administration: `http://127.0.0.1:8000/admin`
+- Swagger UI: `http://127.0.0.1:8000/api/docs`
+- OpenAPI YAML: `http://127.0.0.1:8000/api/openapi.yaml`
+- API health check: `http://127.0.0.1:8000/api/tvg/v1/health`
+
+## API development
+
+TVG-specific endpoints use the versioned prefix:
+
+```text
+/api/tvg/v1
+```
+
+TastyIgniter supplies `POST /api/token` for issuing Sanctum bearer tokens. Swagger operations use `x-implementation-status` to distinguish between:
+
+- `implemented`: available TVG endpoint.
+- `core`: endpoint supplied by TastyIgniter.
+- `planned`: contract agreed, implementation pending.
+
+Read the [API and Swagger guide](docs/api/README.md) before implementing a new endpoint. The source contract is [docs/api/openapi.yaml](docs/api/openapi.yaml).
+
+## Testing
+
+Run the complete PHP test suite:
+
+```powershell
 composer test
 ```
 
-API development uses the local [Swagger UI and OpenAPI contract](docs/api/README.md). After starting Laravel, open `http://127.0.0.1:8000/api/docs`.
+Check formatting for the PHP files you change, for example:
 
----
+```powershell
+vendor\bin\pint --test app\Http\Controllers\Api\HealthController.php
+```
 
-<p align="center"><a href="https://tastyigniter" target="_blank"><img src="https://tastyigniter.com/images/logos/logo-padded.png" width="400"></a></p>
+Tests currently cover the admin login page, Swagger UI, the OpenAPI contract and the live MySQL health check. MySQL must therefore be running during the feature test suite.
 
-<p align="center">
-<a href="https://packagist.org/packages/tastyigniter/TastyIgniter"><img src="https://img.shields.io/packagist/v/tastyigniter/TastyIgniter.svg?label=Stable&style=flat-square" alt="Stable"></a>
-<a href="https://packagist.org/packages/tastyigniter/TastyIgniter"><img src="https://poser.pugx.org/tastyigniter/flame/downloads" alt="Total Downloads"></a>
-<a href="https://github.com/tastyigniter/TastyIgniter/blob/master/LICENSE.txt"><img src="https://img.shields.io/github/license/tastyigniter/TastyIgniter.svg?label=License&style=flat-square" alt="License"></a>
-<a href="https://github.com/tastyigniter/TastyIgniter" title="PHP Versions Supported"><img alt="PHP Versions Supported" src="https://img.shields.io/badge/php-8.3%20to%208.4-777bb3.svg?logo=php&logoColor=white&labelColor=555555"></a>
-<a href="https://translate.tastyigniter.com/engage/tastyigniter/"><img src="https://translate.tastyigniter.com/widget/tastyigniter/svg-badge.svg" alt="Translate"></a>
-<a href="https://twitter.com/TastyIgniter"><img src="https://img.shields.io/twitter/follow/TastyIgniter.svg?label=Follow" alt="Twitter"></a>
-</p>
+## Project structure
 
-[TastyIgniter](https://tastyigniter.com/) provides a professional and reliable platform for restaurants wanting to offer
-online food ordering and table reservation to their customers.
+```text
+app/                    Laravel application code and TVG controllers
+config/                 Application and TVG API configuration
+database/migrations/    Laravel shell tables and TVG schema migrations
+database/seeders/       TVG reference-data seeders
+database/sql/           Importable development database snapshot
+docs/                   Database and API documentation
+extensions/             Future TVG TastyIgniter extensions
+public/tvg/             Generated TVG public assets
+resources/views/api/    Swagger UI view
+routes/api.php           TVG API and documentation routes
+tests/                  Unit, contract and feature tests
+themes/                 Future TVG Dine theme
+```
 
-![screenshot](https://tastyigniter.com/images/mockups/v4/Menus.png)
+Installed dependencies live in `vendor/` and `node_modules/`; do not edit them directly.
 
-### Documentation
-The best place to learn TastyIgniter is by reading the [documentation](https://tastyigniter.com/docs)
+## Development rules
 
-### Installation
-Please read the [Installation Guide](https://tastyigniter.com/docs/installation) for more information.
+- Do not modify migration or source files inside `vendor/`.
+- Add database changes through new timestamped migrations.
+- Prefix project-specific tables with `tvg_`.
+- Design or update the OpenAPI contract before implementing an endpoint.
+- Protect outlet-scoped operations with explicit authentication, permission and outlet checks.
+- Keep secrets out of Git.
+- Use focused branch names such as `feature/reservation-management` or `fix/reservation-overlap`.
 
-### Questions
-For questions and support please use the [Community Forum](https://forum.tastyigniter.com) or [Join us on Discord](https://tastyigniter.com/discord). 
+## Deployment notes
 
-### Issues
-Please report bugs using the [GitHub issue tracker](https://github.com/tastyigniter/TastyIgniter/issues)
+- Docker configuration is owned by the deployment team and is not stored in this repository.
+- Point the web server document root to `public/`.
+- Set `APP_ENV=production` and `APP_DEBUG=false` in production.
+- Swagger UI is disabled by default in production unless `TVG_API_DOCS_ENABLED=true` is set explicitly.
+- Run the scheduler and queue workers when asynchronous notifications and integrations are enabled.
 
-### Stay in touch
-- [Follow us on Twitter](https://twitter.com/tastyigniter/) for announcements and updates.
-- [Blog](https://tastyigniter.com/blog) for tips and latest developments in the food industry.
+## Documentation
 
-## Contributing
-We would love your help building TastyIgniter! Please read the [Contributing Guidelines](.github/CONTRIBUTING.md) to learn how you can help.
+- [Database and local setup](docs/database.md)
+- [API and Swagger UI](docs/api/README.md)
+- [OpenAPI specification](docs/api/openapi.yaml)
 
-Thank you to all the people who already contributed to TastyIgniter!
+## Attribution
 
-<a href="https://github.com/tastyigniter/TastyIgniter/graphs/contributors"><img src="https://opencollective.com/tastyigniter/contributors.svg?width=890&button=false" /></a>
-
-## Supporting TastyIgniter
-TastyIgniter is an MIT-licensed community-driven project with its continuous development made possible by the support of these awesome [backers](#contributing). If you'd like to help support the future of the project, please consider:
-1. Donating development time to the project.
-2. Spreading the word about TastyIgniter.
-3. Becoming a sponsor by donating funds (see below).
-
-## Sponsors
-Become a sponsor and get your logo on our README on Github with a link to your site. 
-
-### via Open Collective
-<a href="https://opencollective.com/tastyigniter" target="_blank" rel="noopener noreferrer"><img src="https://opencollective.com/tastyigniter/sponsors.svg"></a>
-
-<a href="https://opencollective.com/tastyigniter" target="_blank" rel="noopener noreferrer"><img src="https://opencollective.com/tastyigniter/backers.svg"></a>
-
-### via Patreon
-[[Become a Patreon sponsor](https://www.patreon.com/sampoyigi)]
-
-## Built With :heart:
-- Laravel full-stack PHP framework
-- Bootstrap 5 front-end framework
-
-## Author
-TastyIgniter was created by [Samuel Adepoyigi](https://github.com/sampoyigi).
-
-## Security Vulnerabilities
-If you discover a security vulnerability within TastyIgniter, please send an e-mail to support@tastyigniter.com.
-
-## License
-TastyIgniter is open-source software licensed under the [MIT license](https://tastyigniter.com/licence/).
-
+TVG Dine is built on [TastyIgniter](https://tastyigniter.com/). The upstream TastyIgniter copyright and MIT license notice are retained in [LICENSE.md](LICENSE.md).
