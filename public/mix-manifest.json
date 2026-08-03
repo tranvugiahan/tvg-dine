@@ -1,0 +1,9 @@
+{
+    "/js/app.js": "/js/app.js",
+    "/css/app.css": "/css/app.css",
+    "/tvg/swagger-ui/swagger-ui.css": "/tvg/swagger-ui/swagger-ui.css",
+    "/tvg/swagger-ui/swagger-ui-bundle.js": "/tvg/swagger-ui/swagger-ui-bundle.js",
+    "/tvg/swagger-ui/swagger-ui-standalone-preset.js": "/tvg/swagger-ui/swagger-ui-standalone-preset.js",
+    "/tvg/swagger-ui/favicon-16x16.png": "/tvg/swagger-ui/favicon-16x16.png",
+    "/tvg/swagger-ui/favicon-32x32.png": "/tvg/swagger-ui/favicon-32x32.png"
+}

@@ -1,0 +1,18 @@
+.DS_Store
+.idea
+.env
+.env.testing
+.phpunit.result.cache
+phpunit.dusk.xml
+auth.json
+
+# Ignore Composer-installed vendor files. Keep composer.lock committed so
+# application builds use the same dependency versions on every environment.
+/vendor
+node_modules
+
+/public/vendor
+/public/storage
+
+/storage/clockwork
+/_ide_helper.php
